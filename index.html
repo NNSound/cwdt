@@ -4,142 +4,142 @@
     <link rel="stylesheet" href="style.css">
     <script src="calc.js" async="async"></script>
     <link rel="icon" type="image/x-icon" href="favicon.ico">
-    <title>CWDT Build Calculators</title>
+    <title>CWDT 流派計算器</title>
 </head>
 
 <body>
-    <h1>3.26 CWDT Build Calculators</h1>
+    <h1>3.26 CWDT 流派計算器</h1>
 
     <div class="container">
         <div class="calcbox">
-            <h2>Loop Calculator</h2>
+            <h2>迴圈計算器</h2>
             <form id="loopForm">
-                <label for="forbiddenRite">Using Forbidden Rite</label>
-                <input type="radio" name="forbiddenRite" value="1" checked="checked">Yes</input>
-                <input type="radio" name="forbiddenRite" value="0">No</input>
+                <label for="forbiddenRite">使用禁忌儀式 (Forbidden Rite)</label>
+                <input type="radio" name="forbiddenRite" value="1" checked="checked">是</input>
+                <input type="radio" name="forbiddenRite" value="0">否</input>
                 <br />
-                <label for="life">Life</label>
+                <label for="life">生命值 (Life)</label>
                 <input type="number" name="life" value="2500" min="50">
                 <br />
-                <label for="energyShield">Energy Shield</label>
+                <label for="energyShield">能量護盾 (Energy Shield)</label>
                 <input type="number" name="energyShield" value="0" min="0">
                 <br />
-                <label for="chaosRes">Chaos Resistance</label>
+                <label for="chaosRes">混沌抗性 (Chaos Resistance)</label>
                 <input type="number" name="chaosRes" value="-10" min="-200" max="90">
                 <br />
-                <label for="ringCount">Heartbound Loop rings</label>
-                <input type="radio" name="ringCount" value="2" checked="checked">Two</input>
-                <input type="radio" name="ringCount" value="1">One</input>
+                <label for="ringCount">結魂之環 (Heartbound Loop) 數量</label>
+                <input type="radio" name="ringCount" value="2" checked="checked">雙枚</input>
+                <input type="radio" name="ringCount" value="1">單枚</input>
                 <br />
 
-                <label for="ringDamage">Heartbound Ring Damage</label>
+                <label for="ringDamage">結魂之環自傷數值</label>
                 <input type="number" name="ringDamage" value="420" min="350" max="420">
                 <br />
 
-                <label for="SummonSkeletonLevel">Skeleton Level(After +1/+2)</label>
+                <label for="SummonSkeletonLevel">召喚骷髏等級 (含加成)</label>
                 <input type="number" name="SummonSkeletonLevel" value="11" min="1" max="31">
                 <br />
 
-                <label for="CWDTLevel">Body CWDT Level(After +1/+2)</label>
+                <label for="CWDTLevel">胸甲 CWDT 等級 (含加成)</label>
                 <input type="number" name="CWDTLevel" value="20" min="1" max="30">
                 <br />
 
-                <label for="CWDTQuality">Body CWDT Quality</label>
-                <input type="number" name="CWDTQuality" value="20" min="0" max="20">
+                <label for="CWDTQuality">胸甲 CWDT 品質</label>
+                <input type="number" name="CWDTQuality" value="30" min="0" max="40">
                 <br />
 
-                <label for="ward">Ward With Flask On</label>
+                <label for="ward">開啟藥水後的保護值 (Ward)</label>
                 <input type="number" name="ward" value="1100" min="0">
                 <br />
 
                 <br />
                 <div>
-                    <span>Skeleton Damage</span>
-                    <span id="skelDamage">computing..</span>
+                    <span>骷髏自傷傷害</span>
+                    <span id="skelDamage">計算中..</span>
                     (<span id="skelDamage2"></span> x <span id="skelDamage3"></span>)
                 </div>
                 <div>
-                    <span>Forbidden Rite Damage</span>
-                    <span id="frDamage">computing..</span>
+                    <span>禁忌儀式自傷傷害</span>
+                    <span id="frDamage">計算中..</span>
                 </div>
                 <div>
-                    <span>Total Damage</span>
-                    <span id="totalDamage">computing..</span>
-                    (<span id="totalDamage2"></span> required)
+                    <span>總自傷傷害</span>
+                    <span id="totalDamage">計算中..</span>
+                    (需要 <span id="totalDamage2"></span>)
                 </div>
                 <br />
                 <div>
-                    <span class="statusLabel">Loop Status</span>
-                    <span id="status">computing..</span>
+                    <span class="statusLabel">迴圈狀態</span>
+                    <span id="status">計算中..</span>
                 </div>
                 <div>
-                    <span>Health lost per loop</span>
-                    <span id="healthlost">computing..</span>
+                    <span>每次迴圈損失生命值</span>
+                    <span id="healthlost">計算中..</span>
                 </div>
                 <div>
-                    <span>Safe %inc dmg taken</span>
-                    <span id="incDmgTaken">computing..</span>
+                    <span>安全增加承受傷害%</span>
+                    <span id="incDmgTaken">計算中..</span>
                 </div>
             </form>
         </div>
         <div class="calcbox">
-            <h2>Flask Calculator</h2>
+            <h2>藥水計算器</h2>
             <form id="flaskForm">
-                <label for="ascCharges">Ascendancy</label>
-                <input type="radio" name="ascCharges" value="3" checked="checked">Scion/PF</input>
-                <input type="radio" name="ascCharges" value="0">Others</input>
+                <label for="ascCharges">昇華職業</label>
+                <input type="radio" name="ascCharges" value="3" checked="checked">貴族 / 追獵者</input>
+                <input type="radio" name="ascCharges" value="0">其他</input>
                 <br />
 
-                <label for="flaskCount">Flasks</label>
+                <label for="flaskCount">使用藥水數量</label>
                 <input type="radio" name="flaskCount" value="2">2</input>
                 <input type="radio" name="flaskCount" value="3" checked="checked">3</input>
                 <input type="radio" name="flaskCount" value="4">4</input>
                 <input type="radio" name="flaskCount" value="5">5</input>
                 <br />
 
-                <label for="Body Armour Flask Charges">Body Armour Flask Charges</label>
+                <label for="Body Armour Flask Charges">胸甲每3秒獲得藥水充能數(紅王)</label>
                 <input type="number" name="charms" value="1" min="0">
                 <br />
 
-                <label for="charges">Flask Charges Gained</label>
+                <label for="charges">獲得藥水充能增加%</label>
                 <input type="number" name="charges" value="95" min="0">
                 <br />
 
-                <label for="duration">Flask Duration</label>
+                <label for="duration">藥水持續時間增加%</label>
                 <input type="number" name="duration" value="110" min="0">
                 <br />
 
-                <label for="reduced">Reduced Flask Charges Used</label>
+                <label for="reduced">減少藥水充能消耗%</label>
                 <input type="number" name="reduced" value="0" min="0" max="99">
                 <br />
 
-                <label for="olduration">Olroth's Flask Duration</label>
+                <label for="olduration">歐羅斯藥水持續時間 (秒)</label>
                 <input type="number" name="olduration" value="4.8" step="0.1" min="0.1">
                 <br />
 
-                <label for="olused">Olroth's Charges Consumed</label>
+                <label for="olused">歐羅斯藥水充能消耗</label>
                 <input type="number" name="olused" value="56" min="1">
                 <br />
 
-                <label for="olmaxcharges">Olroth's Max Charges</label>
+                <label for="olmaxcharges">歐羅斯藥水最大充能</label>
                 <input type="number" name="olmaxcharges" value="60" min="15">
                 <br />
 
-                <label for="flaskenchant">Enchantment</label>
+                <label for="flaskenchant">藥水附魔</label>
                 <select name="flaskenchant" value="end">
-                    <option value="0">Reuse at end of effect</option>
-                    <option value="1">Use when charges full</option>
+                    <option value="0">效果結束時重複使用</option>
+                    <option value="1">充能全滿時使用</option>
                 </select>
                 <br />
 
                 <br />
                 <div>
-                    <span class="statusLabel">Flask Status</span>
-                    <span id="fstatus">computing..</span>
+                    <span class="statusLabel">藥水狀態</span>
+                    <span id="fstatus">計算中..</span>
                 </div>
                 <div>
-                    <span class="flaskCoeff">Flask Uptime (approx)</span>
-                    <span id="fuptime">computing..</span>
+                    <span class="flaskCoeff">藥水覆蓋率 (預估)</span>
+                    <span id="fuptime">計算中..</span>
                 </div>
 
             </form>
@@ -147,48 +147,40 @@
     </div>
 
     <div class="info">
-        <b>Health Lost per loop</b>
+        <b>每次迴圈損失生命值</b>
         <br />
         <br />
-        If any part of your self damage is greater than your Ward, then don't use Mind Over Matter or you'll run out of
-        mana. You cannot run less recovery map mods. It does not break the build, but you have to be careful.
+        若您的自傷傷害有任何一部分大於您的結界值 (Ward)，請勿使用「心靈昇華 (Mind Over Matter)」，否則魔力會被扣光。此外，無法執行「減少回復」地圖詞綴。這雖不會破壞流派運作，但必須特別注意。
         <br />
         <br />
-        You can adjust the damage taken from Forbidden Rite by adjusting your chaos resistance or your life.
+        您可以透過調整混沌抗性或生命值，來調整禁忌儀式 (Forbidden Rite) 所造成的自傷傷害。
         <br />
         <br />
-        <b>Safe %inc dmg taken</b>
+        <b>安全增加承受傷害%</b>
         <br />
         <br />
-        This is the amount of <i>#% increased damage taken</i> modifiers you can suffer without losing health from your
-        self damage. If this number is low (or monsters keep killing you), mitigate Shocks and Curses as explained in
-        the guide.
+        這是指在不因自傷而扣血的前提下，您能承受的 <i>#% 增加承受傷害</i> 詞綴上限。若此數值較低（或怪物經常將您擊殺），請依照攻略說明減緩感電與詛咒的影響。
         <br />
         <br />
-        <b>Cast when Damage Taken gem levels and quality</b>
+        <b>受傷時施放 (CWDT) 寶石等級與品質</b>
         <br />
         <br />
-        If any CwDT gem has a higher effective level or lower quality than the gem in your body armour, repeat the
-        calculation for both gems.
+        若身上有任何受傷時施放 (CwDT) 寶石的有效等級高於或品質低於胸甲中的寶石，請分別為這兩顆寶石重新計算。
         <br />
         <br />
-        The CwDT gem linked to Forbidden Rite does not take damage from Forbidden Rite (it is on cooldown when the
-        damage happens). It must be low enough to be triggered by Skeleton damage alone.
+        連結禁忌儀式的 CwDT 寶石不會受到禁忌儀式本身的自傷（因為傷害發生時它正處於冷卻狀態）。該 CwDT 寶石等級必須夠低，以便單靠骷髏自傷就能觸發。
         <br />
         <br />
-        <b>About Flasks</b>
+        <b>關於藥水</b>
         <br />
         <br />
-        The flask status is based on a simulation. We do not know the exact internal rounding used by PoE for flask
-        duration and flask charges, but otherwise the simulation should be accurate.
+        藥水狀態是基於模擬計算。我們無法確知 PoE 內部對於藥水持續時間與充能數值的精確捨入方式，但在其他方面模擬結果應相當準確。
         <br />
         <br />
-        The flask uptime is an approximation, comparing average flask charges gained with flask charges spent. Numbers
-        above 100% are possible.
+        藥水覆蓋率為估算值，透過比較平均獲得的藥水充能與消耗的充能算出。數值高於 100% 是可能的。
         <br />
         <br />
-        You can find your flasks stats in your character sheet. Press C and go to Misc Tab. Even though the form says
-        Olroth's, the formulas work for other flasks as well.
+        您可以在角色面板中找到藥水屬性。按下 C 鍵並切換至「雜項 (Misc)」頁籤。雖然表單標註為「奧爾羅斯 (Olroth)」，但這些計算公式對其他藥水同樣適用。
     </div>
 
 </body>
