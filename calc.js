@@ -8,6 +8,9 @@ const CWDT_THRESHOLDS = [
      3580, 3950, 4350, 4780, 5240, 5730, 6250, 6800, 7380, 7990
 ];
 
+const SWEET_SPOT_COUNT = 5;
+let lastSweetSpotContextKey = null;
+
 // This function shall run once after both the HTML and JavaScript finished loading
 // It doesn't need to wait for images etc (as body.onLoad would do)
 function init() {
@@ -18,6 +21,10 @@ function init() {
      }
      for (const e of document.getElementsByTagName("select")) {
           e.addEventListener("change", checkEverything);
+     }
+     const sweetSpotBtn = document.getElementById("calcSweetSpotBtn");
+     if (sweetSpotBtn) {
+          sweetSpotBtn.addEventListener("click", calculateSweetSpots);
      }
      checkEverything();
 }
@@ -147,31 +154,71 @@ function checkLoop() {
      }
 }
 
+// 計算藥水充能獲取、消耗與持續時間（統一採用 PoE 整數無條件捨去機制，並避免浮點誤差）
+function computeFlaskParams({
+     ascCharges,
+     flaskCount,
+     charms,
+     charges,
+     duration,
+     reduced,
+     olduration,
+     olused,
+     olmaxcharges
+}) {
+     const base5 = Math.max(0, 4 * (5 - flaskCount));
+     const base3 = Math.max(0, ascCharges + charms);
+     const flaskChargesEvery5Seconds = Math.floor((base5 * (100 + charges)) / 100);
+     const flaskChargesEvery3Seconds = Math.floor((base3 * (100 + charges)) / 100);
+     const flaskChargesConsumed = Math.floor((olused * (100 - reduced)) / 100);
+     const flaskDuration = (olduration * (100 + duration)) / 100;
+     const flaskDuration_ticks = Math.floor((Math.round(olduration * 1000) * (100 + duration) * 30) / 100000);
+     const flaskMaxCharges = olmaxcharges;
+
+     return {
+          flaskChargesEvery3Seconds,
+          flaskChargesEvery5Seconds,
+          flaskMaxCharges,
+          flaskChargesConsumed,
+          flaskDuration,
+          flaskDuration_ticks
+     };
+}
+
+// 取得影響甜蜜點結果的條件簽章（排除 charges 與 duration，方便使用者照表格填入數值驗證）
+function getSweetSpotContextKey(params) {
+     return [
+          params.ascCharges,
+          params.flaskCount,
+          params.charms,
+          params.reduced,
+          params.olduration,
+          params.olused,
+          params.olmaxcharges,
+          params.flaskenchant
+     ].join("|");
+}
+
 // Calculates flask uptime
 function checkFlask() {
+     const params = readFormElements("flaskForm");
      const {
-          ascCharges,    // charges every 3 second from scion/pathfinder
-          flaskCount,    // 2-3-4
-          charms,        // charm count
-          charges,       // total charges gained
-          duration,      // total flask duration
-          reduced,       // reduced flask charges used modifier
-          olduration,    // olroth's duration
-          olused,        // olroths's charges used 
-          olmaxcharges,  // olroth's max charges
-          flaskenchant,  // 0: reuse, 1: when full
-     } = readFormElements("flaskForm");
+          flaskChargesEvery3Seconds,
+          flaskChargesEvery5Seconds,
+          flaskMaxCharges,
+          flaskChargesConsumed,
+          flaskDuration,
+          flaskDuration_ticks
+     } = computeFlaskParams(params);
 
-     // How many charges do we get?
-     const chargeMultiplier = (1 + charges / 100);
-     const flaskChargesEvery5Seconds = (4 * (5 - flaskCount)) * chargeMultiplier; // From The Traiter, from Balbala timeless jewel
-     const flaskChargesEvery3Seconds = (ascCharges + charms) * chargeMultiplier;
-
-     // How many charges do we spend?
-     const flaskChargesConsumed = olused * (1 - reduced / 100);
-     const flaskDuration = olduration * (1 + duration / 100);
-     const flaskDuration_ticks = Math.floor(flaskDuration * 30);
-     const flaskMaxCharges = olmaxcharges;
+     // 若影響甜蜜點的基礎條件已變更，清除過期的甜蜜點顯示
+     if (lastSweetSpotContextKey !== null && getSweetSpotContextKey(params) !== lastSweetSpotContextKey) {
+          const table = document.getElementById("sweetSpotTable");
+          const msg = document.getElementById("sweetSpotMsg");
+          if (table) table.style.display = "none";
+          if (msg) msg.innerText = "";
+          lastSweetSpotContextKey = null;
+     }
 
      const result = simulateFlask({
           flaskChargesEvery3Seconds,
@@ -179,7 +226,7 @@ function checkFlask() {
           flaskMaxCharges,
           flaskChargesConsumed,
           flaskDuration_ticks
-     }, flaskenchant);
+     }, params.flaskenchant);
      if (result === "works") {
           output("fstatus", "FLASK WORKS!", "lime");
      } else if (result === "30min") {
@@ -190,10 +237,14 @@ function checkFlask() {
      }
 
      const flaskChargesPerSecond = (flaskChargesEvery5Seconds / 5) + (flaskChargesEvery3Seconds / 3);
-     const flaskChargesUsedPerSecond = flaskChargesConsumed / flaskDuration;
-     const uptime = flaskChargesPerSecond / flaskChargesUsedPerSecond;
-     const uptime_percent = Math.floor(uptime * 100 * 100) / 100;
-     output("fuptime", uptime_percent.toFixed(2) + "%");
+     const flaskChargesUsedPerSecond = flaskDuration > 0 ? flaskChargesConsumed / flaskDuration : 0;
+     if (flaskChargesUsedPerSecond <= 0) {
+          output("fuptime", "-");
+     } else {
+          const uptime = flaskChargesPerSecond / flaskChargesUsedPerSecond;
+          const uptime_percent = Math.floor(uptime * 100 * 100) / 100;
+          output("fuptime", uptime_percent.toFixed(2) + "%");
+     }
 }
 
 
@@ -209,7 +260,13 @@ function simulateFlask({
      const three_seconds = 3 * 30;
      const five_seconds = 5 * 30;
 
-     if (flaskChargesConsumed > flaskMaxCharges) {
+     // 防護無效數值或持續時間為 0，避免迴圈 tick 無法前進而卡死
+     if (
+          !Number.isFinite(flaskDuration_ticks) || flaskDuration_ticks <= 0 ||
+          !Number.isFinite(flaskMaxCharges) || flaskMaxCharges <= 0 ||
+          !Number.isFinite(flaskChargesConsumed) || flaskChargesConsumed < 0 ||
+          flaskChargesConsumed > flaskMaxCharges
+     ) {
           // Flask cannot be used; fails after 0 ticks
           return 0;
      }
@@ -262,5 +319,137 @@ function simulateFlask({
           if (tick >= 30 * 60 * 30) {
                return "30min";
           }
+     }
+}
+
+// 依據 PoE 整數無條件捨去機制，搜尋目前藥水設定下 1~5 個最佳甜蜜點（持續時間增加% 與 充能獲取%）
+function findFlaskSweetSpots(params) {
+     const {
+          ascCharges,
+          flaskCount,
+          charms,
+          reduced,
+          olduration,
+          olused,
+          olmaxcharges,
+          flaskenchant
+     } = params;
+
+     const base5 = Math.max(0, 4 * (5 - flaskCount));
+     const base3 = Math.max(0, ascCharges + charms);
+     const consumed = Math.floor((olused * (100 - reduced)) / 100);
+
+     if (
+          !Number.isFinite(olduration) || olduration <= 0 ||
+          !Number.isFinite(olmaxcharges) || olmaxcharges <= 0 ||
+          !Number.isFinite(olused) || olused <= 0 ||
+          !Number.isFinite(consumed) || consumed <= 0 ||
+          consumed > olmaxcharges ||
+          (base5 === 0 && base3 === 0)
+     ) {
+          return [];
+     }
+
+     // 預先篩選出 0~300% 之間會讓 Math.floor 充能數跳檔的候選值，加速計算且維持精確
+     const candidateCharges = [0];
+     let prev5 = Math.floor(base5);
+     let prev3 = Math.floor(base3);
+     for (let c = 1; c <= 300; c++) {
+          const cur5 = Math.floor((base5 * (100 + c)) / 100);
+          const cur3 = Math.floor((base3 * (100 + c)) / 100);
+          if (cur5 !== prev5 || cur3 !== prev3) {
+               candidateCharges.push(c);
+               prev5 = cur5;
+               prev3 = cur3;
+          }
+     }
+
+     const findMinCharges = (durationPercent) => {
+          const ticks = Math.floor((Math.round(olduration * 1000) * (100 + durationPercent) * 30) / 100000);
+          if (ticks <= 0) return -1;
+          for (const c of candidateCharges) {
+               const res = simulateFlask({
+                    flaskChargesEvery3Seconds: Math.floor((base3 * (100 + c)) / 100),
+                    flaskChargesEvery5Seconds: Math.floor((base5 * (100 + c)) / 100),
+                    flaskMaxCharges: olmaxcharges,
+                    flaskChargesConsumed: consumed,
+                    flaskDuration_ticks: ticks
+               }, flaskenchant);
+               if (res === "works" || res === "30min") {
+                    return c;
+               }
+          }
+          return -1;
+     };
+
+     const minDur = 50;
+     const maxDur = 150;
+     const breakpoints = [];
+     let bestSoFar = Infinity;
+     let baseline = null;
+
+     for (let d = minDur; d <= maxDur; d++) {
+          const found = findMinCharges(d);
+          if (found === -1) continue;
+
+          if (bestSoFar === Infinity) {
+               bestSoFar = found;
+               if (d === minDur) {
+                    baseline = { duration: d, charges: found, drop: 0 };
+               } else {
+                    // 從無解首次變為可維持的關鍵門檻
+                    breakpoints.push({ duration: d, charges: found, drop: 301 - found });
+               }
+          } else if (found < bestSoFar) {
+               breakpoints.push({ duration: d, charges: found, drop: bestSoFar - found });
+               bestSoFar = found;
+          }
+     }
+
+     if (breakpoints.length === 0 && baseline) {
+          // 若 50% 時已達最低充能（例如 0%），往前確認最小可行持續時間
+          if (baseline.charges === 0) {
+               for (let d = 0; d < minDur; d++) {
+                    if (findMinCharges(d) === 0) {
+                         baseline = { duration: d, charges: 0, drop: 0 };
+                         break;
+                    }
+               }
+          }
+          return [baseline];
+     }
+
+     // 依省下的充能獲取幅度選出前 5 大甜蜜點，再依持續時間由低到高排序方便對照
+     breakpoints.sort((a, b) => b.drop - a.drop || a.charges - b.charges);
+     const topSpots = breakpoints.slice(0, SWEET_SPOT_COUNT);
+     topSpots.sort((a, b) => a.duration - b.duration);
+     return topSpots;
+}
+
+// 點擊「計算甜蜜點」按鈕時更新甜蜜點表格
+function calculateSweetSpots() {
+     const params = readFormElements("flaskForm");
+     const sweetSpots = findFlaskSweetSpots(params);
+     const table = document.getElementById("sweetSpotTable");
+     const msg = document.getElementById("sweetSpotMsg");
+
+     lastSweetSpotContextKey = getSweetSpotContextKey(params);
+
+     for (let i = 1; i <= SWEET_SPOT_COUNT; i++) {
+          const spot = sweetSpots[i - 1];
+          const durCell = document.getElementById("ss-dur-" + i);
+          const chgCell = document.getElementById("ss-chg-" + i);
+          if (durCell) durCell.innerText = spot ? spot.duration + "%" : "-";
+          if (chgCell) chgCell.innerText = spot ? spot.charges + "%" : "-";
+     }
+
+     if (msg) {
+          msg.innerText = sweetSpots.length === 0
+               ? "目前條件在 50%~150% 持續時間與 0%~300% 充能獲取內無法維持"
+               : "";
+     }
+
+     if (table) {
+          table.style.display = "table";
      }
 }

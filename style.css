@@ -14,6 +14,15 @@ label {
     padding-bottom: 10px;
 }
 
+label.radio-option {
+    display: inline;
+    width: auto;
+    margin: 0 8px 0 0;
+    font-weight: normal;
+    padding-bottom: 0;
+    cursor: pointer;
+}
+
 input,
 select {
     font-size: 20px;
@@ -57,6 +66,58 @@ h1 {
     margin: 1% 0 0 12%;
     color: #bcffc0;
     width: 1300px;
+}
+
+.sweetspot-section {
+    margin-top: 20px;
+    overflow-x: auto;
+}
+
+.sweetspot-msg {
+    margin-top: 10px;
+    font-size: 16px;
+    color: yellow;
+}
+
+#calcSweetSpotBtn {
+    font-size: 20px;
+    font-family: inherit;
+    font-weight: 600;
+    padding: 6px 16px;
+    background-color: #222;
+    color: white;
+    border: 1px solid #888;
+    cursor: pointer;
+}
+
+#calcSweetSpotBtn:hover {
+    background-color: #3a3a3a;
+    border-color: #bcffc0;
+}
+
+.sweetspot-table {
+    margin-top: 15px;
+    border-collapse: collapse;
+    font-size: 18px;
+    color: inherit;
+    font-family: inherit;
+}
+
+.sweetspot-table th,
+.sweetspot-table td {
+    border: 1px solid #666;
+    padding: 8px 14px;
+    text-align: center;
+}
+
+.sweetspot-table thead th {
+    background-color: #1f1f1f;
+    color: #bcffc0;
+}
+
+.sweetspot-table tbody th {
+    text-align: left;
+    background-color: #141414;
 }
 
 @media (max-width: 1750px) {

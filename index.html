@@ -1,6 +1,9 @@
-<html>
+<!DOCTYPE html>
+<html lang="zh-Hant">
 
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
     <script src="calc.js" async="async"></script>
     <link rel="icon" type="image/x-icon" href="favicon.ico">
@@ -8,48 +11,48 @@
 </head>
 
 <body>
-    <h1>3.26 CWDT 流派計算器</h1>
+    <h1>3.30 CWDT 流派計算器</h1>
 
     <div class="container">
         <div class="calcbox">
             <h2>迴圈計算器</h2>
             <form id="loopForm">
-                <label for="forbiddenRite">使用禁忌儀式 (Forbidden Rite)</label>
-                <input type="radio" name="forbiddenRite" value="1" checked="checked">是</input>
-                <input type="radio" name="forbiddenRite" value="0">否</input>
+                <label>使用禁忌儀式 (Forbidden Rite)</label>
+                <label class="radio-option"><input type="radio" name="forbiddenRite" value="1" checked="checked">是</label>
+                <label class="radio-option"><input type="radio" name="forbiddenRite" value="0">否</label>
                 <br />
                 <label for="life">生命值 (Life)</label>
-                <input type="number" name="life" value="2500" min="50">
+                <input id="life" type="number" name="life" value="2500" min="50">
                 <br />
                 <label for="energyShield">能量護盾 (Energy Shield)</label>
-                <input type="number" name="energyShield" value="0" min="0">
+                <input id="energyShield" type="number" name="energyShield" value="0" min="0">
                 <br />
                 <label for="chaosRes">混沌抗性 (Chaos Resistance)</label>
-                <input type="number" name="chaosRes" value="-10" min="-200" max="90">
+                <input id="chaosRes" type="number" name="chaosRes" value="-10" min="-200" max="90">
                 <br />
-                <label for="ringCount">結魂之環 (Heartbound Loop) 數量</label>
-                <input type="radio" name="ringCount" value="2" checked="checked">雙枚</input>
-                <input type="radio" name="ringCount" value="1">單枚</input>
+                <label>結魂之環 (Heartbound Loop) 數量</label>
+                <label class="radio-option"><input type="radio" name="ringCount" value="2" checked="checked">雙枚</label>
+                <label class="radio-option"><input type="radio" name="ringCount" value="1">單枚</label>
                 <br />
 
                 <label for="ringDamage">結魂之環自傷數值</label>
-                <input type="number" name="ringDamage" value="420" min="350" max="420">
+                <input id="ringDamage" type="number" name="ringDamage" value="420" min="350" max="420">
                 <br />
 
                 <label for="SummonSkeletonLevel">召喚骷髏等級 (含加成)</label>
-                <input type="number" name="SummonSkeletonLevel" value="11" min="1" max="31">
+                <input id="SummonSkeletonLevel" type="number" name="SummonSkeletonLevel" value="11" min="1" max="31">
                 <br />
 
                 <label for="CWDTLevel">胸甲 CWDT 等級 (含加成)</label>
-                <input type="number" name="CWDTLevel" value="20" min="1" max="30">
+                <input id="CWDTLevel" type="number" name="CWDTLevel" value="20" min="1" max="30">
                 <br />
 
                 <label for="CWDTQuality">胸甲 CWDT 品質</label>
-                <input type="number" name="CWDTQuality" value="30" min="0" max="40">
+                <input id="CWDTQuality" type="number" name="CWDTQuality" value="30" min="0" max="40">
                 <br />
 
                 <label for="ward">開啟藥水後的保護值 (Ward)</label>
-                <input type="number" name="ward" value="1100" min="0">
+                <input id="ward" type="number" name="ward" value="1100" min="0">
                 <br />
 
                 <br />
@@ -85,48 +88,48 @@
         <div class="calcbox">
             <h2>藥水計算器</h2>
             <form id="flaskForm">
-                <label for="ascCharges">昇華職業</label>
-                <input type="radio" name="ascCharges" value="3" checked="checked">貴族 / 追獵者</input>
-                <input type="radio" name="ascCharges" value="0">其他</input>
+                <label>昇華職業</label>
+                <label class="radio-option"><input type="radio" name="ascCharges" value="3" checked="checked">貴族 / 追獵者</label>
+                <label class="radio-option"><input type="radio" name="ascCharges" value="0">其他</label>
                 <br />
 
-                <label for="flaskCount">使用藥水數量</label>
-                <input type="radio" name="flaskCount" value="2">2</input>
-                <input type="radio" name="flaskCount" value="3" checked="checked">3</input>
-                <input type="radio" name="flaskCount" value="4">4</input>
-                <input type="radio" name="flaskCount" value="5">5</input>
+                <label>使用藥水數量</label>
+                <label class="radio-option"><input type="radio" name="flaskCount" value="2">2</label>
+                <label class="radio-option"><input type="radio" name="flaskCount" value="3" checked="checked">3</label>
+                <label class="radio-option"><input type="radio" name="flaskCount" value="4">4</label>
+                <label class="radio-option"><input type="radio" name="flaskCount" value="5">5</label>
                 <br />
 
-                <label for="Body Armour Flask Charges">胸甲每3秒獲得藥水充能數(紅王)</label>
-                <input type="number" name="charms" value="1" min="0">
+                <label for="charms">胸甲每3秒獲得藥水充能數(紅王)</label>
+                <input id="charms" type="number" name="charms" value="1" min="0">
                 <br />
 
                 <label for="charges">獲得藥水充能增加%</label>
-                <input type="number" name="charges" value="95" min="0">
+                <input id="charges" type="number" name="charges" value="95" min="0">
                 <br />
 
                 <label for="duration">藥水持續時間增加%</label>
-                <input type="number" name="duration" value="110" min="0">
+                <input id="duration" type="number" name="duration" value="110" min="0">
                 <br />
 
                 <label for="reduced">減少藥水充能消耗%</label>
-                <input type="number" name="reduced" value="0" min="0" max="99">
+                <input id="reduced" type="number" name="reduced" value="0" min="0" max="99">
                 <br />
 
                 <label for="olduration">歐羅斯藥水持續時間 (秒)</label>
-                <input type="number" name="olduration" value="4.8" step="0.1" min="0.1">
+                <input id="olduration" type="number" name="olduration" value="4.8" step="0.1" min="0.1">
                 <br />
 
                 <label for="olused">歐羅斯藥水充能消耗</label>
-                <input type="number" name="olused" value="56" min="1">
+                <input id="olused" type="number" name="olused" value="56" min="1">
                 <br />
 
                 <label for="olmaxcharges">歐羅斯藥水最大充能</label>
-                <input type="number" name="olmaxcharges" value="60" min="15">
+                <input id="olmaxcharges" type="number" name="olmaxcharges" value="60" min="15">
                 <br />
 
                 <label for="flaskenchant">藥水附魔</label>
-                <select name="flaskenchant" value="end">
+                <select id="flaskenchant" name="flaskenchant">
                     <option value="0">效果結束時重複使用</option>
                     <option value="1">充能全滿時使用</option>
                 </select>
@@ -143,6 +146,40 @@
                 </div>
 
             </form>
+            <div class="sweetspot-section">
+                <button type="button" id="calcSweetSpotBtn">計算甜蜜點</button>
+                <div id="sweetSpotMsg" class="sweetspot-msg"></div>
+                <table id="sweetSpotTable" class="sweetspot-table" style="display: none;">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>甜蜜點 1</th>
+                            <th>甜蜜點 2</th>
+                            <th>甜蜜點 3</th>
+                            <th>甜蜜點 4</th>
+                            <th>甜蜜點 5</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th>充能獲取</th>
+                            <td id="ss-chg-1">-</td>
+                            <td id="ss-chg-2">-</td>
+                            <td id="ss-chg-3">-</td>
+                            <td id="ss-chg-4">-</td>
+                            <td id="ss-chg-5">-</td>
+                        </tr>
+                        <tr>
+                            <th>持續時間增加</th>
+                            <td id="ss-dur-1">-</td>
+                            <td id="ss-dur-2">-</td>
+                            <td id="ss-dur-3">-</td>
+                            <td id="ss-dur-4">-</td>
+                            <td id="ss-dur-5">-</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 
